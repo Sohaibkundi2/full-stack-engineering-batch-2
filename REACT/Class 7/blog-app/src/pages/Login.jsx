@@ -1,16 +1,25 @@
 // src/pages/Login.jsx
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import Input from "../components/Input"
 import Button from "../components/Button"
+import { Client, Account } from "appwrite"
 
 export default function Login() {
+  const navigate = useNavigate()
+
+  const client = new Client()
+    .setEndpoint(import.meta.env.VITE_APPWRITE_ENDPOINT) // Appwrite endpoint
+    .setProject(import.meta.env.VITE_APPWRITE_PROJECT_ID) // Project ID
+
+  const account = new Account(client)
+
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError("")
 
@@ -25,9 +34,18 @@ export default function Login() {
     }
 
     setLoading(true)
-    setTimeout(() => {
+    try {
+      const result = await account.createEmailPasswordSession(email, password)
+      console.log("Login success:", result)
+
+      // Redirect to dashboard
+      navigate("/dashboard")
+    } catch (error) {
+      console.error("Login error:", error)
+      setError(error?.message || "An error occurred during login")
+    } finally {
       setLoading(false)
-    }, 1000)
+    }
   }
 
   return (

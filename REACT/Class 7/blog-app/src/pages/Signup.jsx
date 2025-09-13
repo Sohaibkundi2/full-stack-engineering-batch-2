@@ -3,6 +3,8 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import Input from "../components/Input"
 import Button from "../components/Button"
+import { useNavigate } from "react-router-dom"
+import { Client, Account, ID } from "appwrite";
 
 export default function Signup() {
   const [username, setUsername] = useState("")
@@ -11,7 +13,14 @@ export default function Signup() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const client = new Client()
+    .setProject(import.meta.env.VITE_APPWRITE_PROJECT_ID); // Your project ID
+
+  const account = new Account(client);
+  
+  const navigate = useNavigate()
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError("")
 
@@ -26,9 +35,16 @@ export default function Signup() {
     }
 
     setLoading(true)
-    setTimeout(() => {
+    try {
+      const result = await account.create(ID.unique(), email, password, username ? username : undefined)
+      console.log(result)
+      navigate("/login")
+    } catch (error) {
+      console.error("Signup error:", error)
+      setError(error.message || "An error occurred during signup")
+    } finally {
       setLoading(false)
-    }, 1000)
+    }
   }
 
   return (
